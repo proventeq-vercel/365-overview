@@ -168,10 +168,12 @@ describe('env at module load', () => {
   })
 
   it('ignores ?mock=true in a build without the mock', async () => {
+    vi.stubEnv('VITE_USE_MOCK', '')
     window.history.replaceState(null, '', '/?mock=true')
     vi.resetModules()
     const { env } = await import('./env')
     window.history.replaceState(null, '', '/')
+    vi.unstubAllEnvs()
     sessionStorage.clear()
     expect(env.useMock).toBe(false)
     expect(env.usesMsal).toBe(true)
