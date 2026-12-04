@@ -119,10 +119,24 @@ a light, **Proventeq-branded**, chart-led page built on **Tailwind v4 + shadcn/u
   **never by the owner**: one admin often owns hundreds of sites.
   `useKnownSites` merges every `['siteDetails', …]` result already in the
   React Query cache, so a name the user has seen on any page is searchable.
-  `DataProvider` picks the source — fixtures, the local-auth stack, or live —
-  and `LiveDataProvider` is the ONLY component that calls `useMsal()` for data,
+  `DataProvider` picks the source — the local-auth stack or live — and
+  `LiveDataProvider` is the ONLY component that calls `useMsal()` for data,
   so it must stay the only branch mounted inside `MsalProvider`; mock and
   local-auth modes are MSAL-free end to end (`main.tsx` gates on `usesMsal`).
+  **The mock exists only in a build with `VITE_USE_MOCK=true`.** `main.tsx`
+  reaches `data/MockDataProvider.tsx` (fixtures, `MockDataProvider`, the
+  admin bar's scenario and delay kit from `data/mockData.ts` and
+  `config/mockScenarios.ts`) through a dynamic `import()` behind the
+  build-time `import.meta.env.VITE_USE_MOCK === 'true'`, so any other build
+  drops it; `MockBuildDataProvider` then picks mock or `DataProvider`. Static
+  code may import only the vocabulary (`config/mockScenarioNames.ts`) and the
+  null-default contexts (`data/mockContext.ts`: `useMockData`, `useMockKit`);
+  the admin bar hides Data and Delay when `useMockKit()` is null. `readEnv`
+  never sets `useMock` without the build flag, whatever `?mock=` says, and
+  `config/mockFreeBuild.ts` (a Vite plugin, on every build without the flag)
+  fails the build when a fixture marker reaches a chunk. Never import
+  `fixtures.ts` (other than `import type`), `mockData.ts` or
+  `mockScenarios.ts` from static code.
 - `src/model/storageOverview.ts` — `buildStorageOverview(inputs)`: **the** single
   derivation of every figure on screen. Pure, table-tested.
 - `src/lib/` — `entitlement`, `forecast`, `cost`, `concealment`, `settings`,
@@ -349,8 +363,8 @@ a light, **Proventeq-branded**, chart-led page built on **Tailwind v4 + shadcn/u
   `app/AdminBar` in `AppShell`: a fixed bar that stages data source, features and
   hidden names and applies them as those same params through
   `config/adminHref` + a reload — never a second way to change a mode. The one
-  exception is a mock-to-mock scenario change: `MockDataProvider` (`data/DataProvider.tsx`)
-  holds the scenario and a delay in state (`useMockData()`, `data/mockData.ts`); a switch
+  exception is a mock-to-mock scenario change: `MockDataProvider` (`data/MockDataProvider.tsx`)
+  holds the scenario and a delay in state (`useMockData()`, `data/mockContext.ts`); a switch
   writes the same params with `history.replaceState`, clears the QueryClient and remounts
   the tree under it (a `key`), so every query refetches from the new fixtures with its own
   `queryFn` (a `resetQueries` would refetch through `useNamesConcealed`'s `skipToken`

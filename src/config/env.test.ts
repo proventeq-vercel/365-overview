@@ -72,14 +72,24 @@ describe('readEnv with mode overrides', () => {
 
   it('lets an override replace each env value', () => {
     const env = readEnv(
-      { VITE_USE_MOCK: 'false', VITE_MOCK_SCENARIO: 'healthy', VITE_FEATURES: 'optimization.storage.report.overview' },
-      { useMock: 'true', mockScenario: 'concealed', features: BOTH },
+      { VITE_USE_MOCK: 'true', VITE_MOCK_SCENARIO: 'healthy', VITE_FEATURES: 'optimization.storage.report.overview' },
+      { useMock: 'false', mockScenario: 'concealed', features: BOTH },
     )
-    expect(env.useMock).toBe(true)
+    expect(env.useMock).toBe(false)
     expect(env.mockScenario).toBe('concealed')
     expect([...env.features]).toEqual(BOTH.split(','))
     expect(env.modesLocked).toBe(false)
-    expect(env.overrides).toEqual({ useMock: 'true', mockScenario: 'concealed', features: BOTH })
+    expect(env.overrides).toEqual({ useMock: 'false', mockScenario: 'concealed', features: BOTH })
+  })
+
+  it('never turns mock on in a build without the mock', () => {
+    expect(readEnv({}, { useMock: 'true' }).useMock).toBe(false)
+    expect(readEnv({ VITE_USE_MOCK: 'false' }, { useMock: 'true' }).useMock).toBe(false)
+    expect(readEnv({ VITE_USE_MOCK: 'false' }, { useMock: 'true' }, true).usesMsal).toBe(true)
+  })
+
+  it('turns mock back on from an override in a build with the mock', () => {
+    expect(readEnv({ VITE_USE_MOCK: 'true' }, { useMock: 'true' }).useMock).toBe(true)
   })
 
   it('reports no overrides when none were given', () => {
@@ -155,6 +165,16 @@ describe('env at module load', () => {
     const { env } = await import('./env')
     window.history.replaceState(null, '', '/')
     expect(env.mockScenario).toBe('concealed')
+  })
+
+  it('ignores ?mock=true in a build without the mock', async () => {
+    window.history.replaceState(null, '', '/?mock=true')
+    vi.resetModules()
+    const { env } = await import('./env')
+    window.history.replaceState(null, '', '/')
+    sessionStorage.clear()
+    expect(env.useMock).toBe(false)
+    expect(env.usesMsal).toBe(true)
   })
 
   it('turns the admin bar on from the URL, and never on a locked build', async () => {

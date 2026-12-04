@@ -4,9 +4,9 @@ import { act, cleanup, renderHook, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider, skipToken, useQuery } from '@tanstack/react-query'
 import { render } from '@/test/render'
 import { MOCK_DELAY_STORAGE_KEY, MODES_STORAGE_KEY } from '@/config/modes'
-import { MockDataProvider, type MockEnv } from './DataProvider'
+import { MockDataProvider, type MockEnv } from './MockDataProvider'
 import type { DataSource } from './fixtures'
-import { useMockData, type MockDataState } from './mockData'
+import { useMockData, type MockDataState } from './mockContext'
 import { useDataSource } from './useDataSource'
 
 const mockEnv: MockEnv = {

@@ -1,10 +1,5 @@
-import type { MockScenario } from '../data/fixtures'
-import type { TranslateKey } from '../hooks/useTranslation'
-
-export interface MockScenarioInfo {
-  label: TranslateKey
-  description: TranslateKey
-}
+import type { MockScenarioInfo } from '../data/mockContext'
+import type { MockScenario } from './mockScenarioNames'
 
 export const MOCK_SCENARIO_INFO: Record<MockScenario, MockScenarioInfo> = {
   healthy: { label: 'admin.source.healthy', description: 'admin.sourceDescription.healthy' },
@@ -40,5 +35,3 @@ export const MOCK_SCENARIO_INFO: Record<MockScenario, MockScenarioInfo> = {
     description: 'admin.sourceDescription.no-sharepoint-reports',
   },
 }
-
-export const MOCK_SCENARIOS = Object.keys(MOCK_SCENARIO_INFO) as MockScenario[]

@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@/test/render'
 import type { StorageRow } from '@/types/storage'
-import { MockDataContext, type MockDataState } from '@/data/mockData'
+import { MockDataContext, MockKitContext, type MockDataState, type MockKit } from '@/data/mockContext'
+import { MOCK_KIT } from '@/data/mockData'
 import { AdminBar, type AdminEnv } from './AdminBar'
 import { AdminBarContext } from './adminBarContext'
 
@@ -25,6 +26,7 @@ function renderBar(
   sites?: StorageRow[],
   drives: StorageRow[] = [],
   mock: MockDataState | null = null,
+  kit: MockKit | null = MOCK_KIT,
 ) {
   const navigate = vi.fn()
   const setOpen = vi.fn()
@@ -32,11 +34,13 @@ function renderBar(
   if (sites) queryClient.setQueryData(['storageInputs'], { sites, drives })
   render(
     <QueryClientProvider client={queryClient}>
-      <MockDataContext value={mock}>
-        <AdminBarContext value={{ available: true, open, setOpen }}>
-          <AdminBar env={env} navigate={navigate} />
-        </AdminBarContext>
-      </MockDataContext>
+      <MockKitContext value={kit}>
+        <MockDataContext value={mock}>
+          <AdminBarContext value={{ available: true, open, setOpen }}>
+            <AdminBar env={env} navigate={navigate} />
+          </AdminBarContext>
+        </MockDataContext>
+      </MockKitContext>
     </QueryClientProvider>,
   )
   return { navigate, setOpen }
@@ -231,6 +235,13 @@ describe('AdminBar', () => {
     renderBar({ ...mockHealthy, useMock: false })
     expect(screen.getByRole('combobox', { name: 'Data' })).toHaveTextContent('Live tenant data')
     expect(screen.queryByRole('combobox', { name: 'Delay' })).not.toBeInTheDocument()
+  })
+
+  it('offers no mock data or delay in a build without the mock', () => {
+    renderBar({ ...mockHealthy, useMock: false }, true, undefined, [], mockData(), null)
+    expect(screen.queryByRole('combobox', { name: 'Data' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Delay' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Storage Optimisation' })).toBeInTheDocument()
   })
 
   it('resets the tab to the deployed modes, keeping the bar', async () => {

@@ -11,9 +11,9 @@ import {
   type AdminDataSource,
 } from '@/config/adminHref'
 import type { AppEnv } from '@/config/env'
-import { MOCK_SCENARIO_INFO, MOCK_SCENARIOS } from '@/config/mockScenarios'
+import { MOCK_SCENARIOS } from '@/config/mockScenarioNames'
 import { FeatureFlags, type FeatureFlag } from '@/config/featureFlags'
-import { MOCK_DELAYS, useMockData, type MockDataState } from '@/data/mockData'
+import { useMockData, useMockKit, type MockDataState, type MockKit, type MockScenarioInfo } from '@/data/mockContext'
 import { useNamesConcealed } from '@/hooks/useStorageOverview'
 import { useTranslation, type TranslateKey } from '@/hooks/useTranslation'
 import { cn } from '@/lib/utils'
@@ -26,22 +26,19 @@ const FEATURES: readonly { flag: FeatureFlag; label: TranslateKey }[] = [
   { flag: FeatureFlags.OptimizationStorageReportAllSitesTable, label: 'admin.feature.allSitesTable' },
 ]
 
-const DATA_SOURCES: readonly AdminDataSource[] = ['live', ...MOCK_SCENARIOS]
-
 function choiceOf(env: AdminEnv, mock: MockDataState | null): AdminChoice {
   return appliedChoice(env, env.useMock ? (mock?.scenario ?? env.mockScenario) : 'live')
 }
 
 const LIVE_SOURCE: SourceInfo = { label: 'admin.source.live' }
 
-interface SourceInfo {
-  label: TranslateKey
-  description?: TranslateKey
+type SourceInfo = Pick<MockScenarioInfo, 'label'> & Partial<Pick<MockScenarioInfo, 'description'>>
+
+function sourceInfo(source: AdminDataSource, kit: MockKit): SourceInfo {
+  return source === 'live' ? LIVE_SOURCE : kit.scenarioInfo[source]
 }
 
-function sourceInfo(source: AdminDataSource): SourceInfo {
-  return source === 'live' ? LIVE_SOURCE : MOCK_SCENARIO_INFO[source]
-}
+const DATA_SOURCES: readonly AdminDataSource[] = ['live', ...MOCK_SCENARIOS]
 
 function Toggle({
   pressed,
@@ -123,6 +120,7 @@ export function AdminBar({ env, navigate }: { env: AdminEnv; navigate: (href: st
   const concealedNoteId = useId()
   const namesConcealed = useNamesConcealed()
   const mock = useMockData()
+  const kit = useMockKit()
   const current = choiceOf(env, mock)
   const [choice, setChoice] = useState(current)
   if (!open) return null
@@ -158,31 +156,33 @@ export function AdminBar({ env, navigate }: { env: AdminEnv; navigate: (href: st
           {t('admin.title')}
         </span>
 
-        <div className="flex items-center gap-1.5">
-          <label htmlFor={dataId} className="text-xs font-semibold text-p365-grey-text">
-            {t('admin.data')}
-          </label>
-          <Select
-            value={choice.data}
-            onValueChange={(value) => setChoice((previous) => ({ ...previous, data: (value ?? previous.data) as AdminDataSource }))}
-          >
-            <SelectTrigger id={dataId} className="h-8 w-48 bg-white">
-              <SelectValue>{(value: AdminDataSource) => t(sourceInfo(value).label)}</SelectValue>
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {DATA_SOURCES.map((source) => {
-                const { label, description } = sourceInfo(source)
-                return (
-                  <SelectItem key={source} value={source} title={description && t(description)}>
-                    {t(label)}
-                  </SelectItem>
-                )
-              })}
-            </SelectContent>
-          </Select>
-        </div>
+        {kit && (
+          <div className="flex items-center gap-1.5">
+            <label htmlFor={dataId} className="text-xs font-semibold text-p365-grey-text">
+              {t('admin.data')}
+            </label>
+            <Select
+              value={choice.data}
+              onValueChange={(value) => setChoice((previous) => ({ ...previous, data: (value ?? previous.data) as AdminDataSource }))}
+            >
+              <SelectTrigger id={dataId} className="h-8 w-48 bg-white">
+                <SelectValue>{(value: AdminDataSource) => t(sourceInfo(value, kit).label)}</SelectValue>
+              </SelectTrigger>
+              <SelectContent align="start" alignItemWithTrigger={false}>
+                {DATA_SOURCES.map((source) => {
+                  const { label, description } = sourceInfo(source, kit)
+                  return (
+                    <SelectItem key={source} value={source} title={description && t(description)}>
+                      {t(label)}
+                    </SelectItem>
+                  )
+                })}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
 
-        {mock && (
+        {mock && kit && (
           <div className="flex items-center gap-1.5">
             <label htmlFor={delayId} className="text-xs font-semibold text-p365-grey-text">
               {t('admin.delay')}
@@ -195,7 +195,7 @@ export function AdminBar({ env, navigate }: { env: AdminEnv; navigate: (href: st
                 <SelectValue>{(value: string) => t('admin.delayValue', { seconds: Number(value) / 1000 })}</SelectValue>
               </SelectTrigger>
               <SelectContent align="start" alignItemWithTrigger={false}>
-                {MOCK_DELAYS.map((delay) => (
+                {kit.delays.map((delay) => (
                   <SelectItem key={delay} value={String(delay)}>
                     {t('admin.delayValue', { seconds: delay / 1000 })}
                   </SelectItem>

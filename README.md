@@ -157,6 +157,9 @@ When `VITE_USE_MOCK=true`, the app runs on built-in fixture data with **no MSAL
 and no auth config** — no Entra ID tenant required. This is the mode used by the unit tests and Playwright
 e2e. See `.env.example`.
 
+The flag is read at build time: a build without it carries no fixture data at all, and `?mock=true`
+does nothing there. A build plugin fails such a build if fixture data ever reaches it again.
+
 ### Mock scenario — `VITE_MOCK_SCENARIO`
 
 Mock mode serves one of ten fixture tenants so every caveat state can be seen and demoed
@@ -429,7 +432,7 @@ browser tab with a search param:
 | Param | Values | Example |
 |---|---|---|
 | `features` | comma list of `optimization.storage.report.overview`, `optimization.storage.report.onedrive`, `app.menu`, `optimization.storage.report.allsites` | `/?features=optimization.storage.report.overview,optimization.storage.report.onedrive,app.menu` (both reports + the menu) |
-| `mock` | `true` / `false` | `/?mock=true` (fixture data, no sign-in) |
+| `mock` | `true` / `false` | `/?mock=false` (live data in a mock build; `true` works only in a build with `VITE_USE_MOCK=true`) |
 | `scenario` | `healthy` / `over-entitlement` / `concealed` / `short-history` / `onedrive-over-licence` / `nothing-to-clean` / `no-licences` / `first-day` / `no-daily-reports` / `onedrive-gaps` | `/?mock=true&scenario=concealed` |
 | `hideNames` | `true` | `/?hideNames=true` (mask names; see *Hiding names*) |
 | `admin` | `true` | `/?admin=true` (the admin bar, below) |
@@ -447,7 +450,8 @@ So nobody has to remember the params above, `?admin=true` turns on a floating ba
 foot of the page for that tab. **Options (⋯) → Show / Hide admin bar** toggles it. It sets:
 
 - **Data**: *Live tenant data* or one of the mock scenarios. Live keeps signing in and
-  reading the real tenant, on any build, including a mock preview.
+  reading the real tenant, on any build, including a mock preview. Shown only in a build with
+  `VITE_USE_MOCK=true`: any other build has no mock to switch to.
 - **Features**: the Storage Optimisation report, the OneDrive Usage report, the report menu
   and the *All sites and OneDrives* table.
 - **Names**: hide names (see *Hiding names*).

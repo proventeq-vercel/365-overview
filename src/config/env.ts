@@ -1,6 +1,5 @@
-import type { MockScenario } from '../data/fixtures'
 import { readFeatures, type FeatureFlag } from './featureFlags'
-import { MOCK_SCENARIOS } from './mockScenarios'
+import { MOCK_SCENARIOS, type MockScenario } from './mockScenarioNames'
 import { isModesLocked, readModeOverrides, tabStorage, withoutModesReset, type ModeOverrides } from './modes'
 
 export interface AppEnv {
@@ -32,7 +31,8 @@ export function readEnv(
 ): AppEnv {
   const locked = isModesLocked(source)
   const active = locked ? {} : overrides
-  const useMock = (active.useMock ?? source.VITE_USE_MOCK) === 'true'
+  const mockBuild = source.VITE_USE_MOCK === 'true'
+  const useMock = mockBuild && (active.useMock ?? source.VITE_USE_MOCK) === 'true'
   const localAuthUrl = useMock ? null : readLocalAuthUrl(source.VITE_LOCAL_AUTH_URL, devServer)
   return {
     useMock,
