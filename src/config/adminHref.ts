@@ -1,5 +1,5 @@
-import type { MockScenario } from '../data/fixtures'
 import { FeatureFlags, type FeatureFlag } from './featureFlags'
+import type { MockScenario } from './mockScenarioNames'
 import { MODES_RESET_PARAM, MODES_RESET_VALUE } from './modes'
 
 export const NO_FEATURES = 'none'

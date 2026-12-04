@@ -1,21 +1,10 @@
-import { createContext, useContext } from 'react'
+import { MOCK_SCENARIO_INFO } from '@/config/mockScenarios'
 import { MOCK_DELAY_STORAGE_KEY } from '@/config/modes'
-import type { MockScenario } from './fixtures'
+import type { MockKit } from './mockContext'
 
-export const MOCK_DELAYS: readonly number[] = [0, 800, 2000, 5000]
+const MOCK_DELAYS: readonly number[] = [0, 800, 2000, 5000]
 
-export interface MockDataState {
-  scenario: MockScenario
-  delayMs: number
-  setScenario: (scenario: MockScenario) => void
-  setDelayMs: (delayMs: number) => void
-}
-
-export const MockDataContext = createContext<MockDataState | null>(null)
-
-export function useMockData(): MockDataState | null {
-  return useContext(MockDataContext)
-}
+export const MOCK_KIT: MockKit = { scenarioInfo: MOCK_SCENARIO_INFO, delays: MOCK_DELAYS }
 
 export function readMockDelay(): number {
   try {

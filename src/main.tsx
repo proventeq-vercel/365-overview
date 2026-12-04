@@ -22,15 +22,27 @@ function render(tree: ReactNode) {
   )
 }
 
-const appTree = (
-  <QueryClientProvider client={queryClient}>
-    <DataProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </DataProvider>
-  </QueryClientProvider>
-)
+type DataProviderComponent = (props: { children: ReactNode }) => ReactNode
+
+async function loadDataProvider(): Promise<DataProviderComponent> {
+  if (import.meta.env.VITE_USE_MOCK === 'true') {
+    const { MockBuildDataProvider } = await import('./data/MockDataProvider')
+    return MockBuildDataProvider
+  }
+  return DataProvider
+}
+
+function appTree(Data: DataProviderComponent) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Data>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </Data>
+    </QueryClientProvider>
+  )
+}
 
 function renderBootstrapError(err: unknown) {
   console.error('Bootstrap failed:', err)
@@ -44,15 +56,16 @@ function renderBootstrapError(err: unknown) {
   )
 }
 
-function bootstrap() {
+async function bootstrap() {
+  const tree = appTree(await loadDataProvider())
   if (!env.usesMsal) {
-    render(<AppIntlProvider>{appTree}</AppIntlProvider>)
+    render(<AppIntlProvider>{tree}</AppIntlProvider>)
     return
   }
 
   render(
     <AppIntlProvider>
-      <MsalAuthProvider>{appTree}</MsalAuthProvider>
+      <MsalAuthProvider>{tree}</MsalAuthProvider>
     </AppIntlProvider>,
   )
 }
@@ -78,7 +91,7 @@ function settleConsentReturn() {
 try {
   settleConsentReturn()
   if (isHelpPath(window.location.pathname)) renderHelp().catch(renderBootstrapError)
-  else bootstrap()
+  else bootstrap().catch(renderBootstrapError)
 } catch (err) {
   renderBootstrapError(err)
 }

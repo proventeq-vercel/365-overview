@@ -5,22 +5,7 @@ import type { OneDriveLicences } from '../reports/activeUsers'
 import { hideRowNames } from '../lib/hiddenNames'
 import { growthWindowDates } from '../lib/growthWindow'
 import { ApiError } from '../clients/apiError'
-
-export type MockScenario =
-  | 'healthy'
-  | 'over-entitlement'
-  | 'concealed'
-  | 'short-history'
-  | 'onedrive-over-licence'
-  | 'nothing-to-clean'
-  | 'no-licences'
-  | 'first-day'
-  | 'no-daily-reports'
-  | 'onedrive-gaps'
-  | 'no-site-report'
-  | 'no-onedrive-report'
-  | 'no-trends'
-  | 'no-sharepoint-reports'
+import type { MockScenario } from '../config/mockScenarioNames'
 
 export interface DataSource {
   readonly namesHidden: boolean

@@ -9,6 +9,7 @@ import { HELP_LLMS, HELP_SECTIONS } from './src/app/help/helpSections'
 import { helpBoot } from './src/app/help/helpBoot'
 import { HELP_PATH } from './src/config/helpPath'
 import { readFeatures } from './src/config/featureFlags'
+import { mockFreeBuild } from './src/config/mockFreeBuild'
 
 const staticWebAppConfig: { globalHeaders: Record<string, string> } = JSON.parse(
   readFileSync(path.resolve(__dirname, 'public/staticwebapp.config.json'), 'utf8'),
@@ -16,7 +17,8 @@ const staticWebAppConfig: { globalHeaders: Record<string, string> } = JSON.parse
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const features: ReadonlySet<string> = readFeatures(loadEnv(mode, __dirname).VITE_FEATURES)
+  const viteEnv = loadEnv(mode, __dirname)
+  const features: ReadonlySet<string> = readFeatures(viteEnv.VITE_FEATURES)
   return {
     preview: { headers: staticWebAppConfig.globalHeaders },
     plugins: [
@@ -31,6 +33,7 @@ export default defineConfig(({ mode }) => {
         enabled: (feature) => features.has(feature),
       }),
       helpBoot({ entry: 'src/app/help/HelpPage.tsx' }),
+      ...(viteEnv.VITE_USE_MOCK === 'true' ? [] : [mockFreeBuild()]),
     ],
     resolve: {
       alias: { '@': path.resolve(__dirname, './src') },

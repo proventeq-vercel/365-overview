@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import { createMockDataSource, type DataSource } from './fixtures'
-import { MOCK_SCENARIO_INFO, MOCK_SCENARIOS } from '../config/mockScenarios'
+import { MOCK_SCENARIOS } from '../config/mockScenarioNames'
+import { MOCK_SCENARIO_INFO } from '../config/mockScenarios'
 import messages from '../intl/en.json'
 import { buildStorageOverview } from '../model/storageOverview'
 import { loadSettings } from '../lib/settings'
