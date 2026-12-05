@@ -7,7 +7,15 @@ import type { StorageOverview, StorageRow } from '@/types/storage'
 const NO_IDS: ReadonlySet<string> = new Set()
 
 export function useArchivePicks(overview: StorageOverview) {
+  const { sites } = overview.archive
   const [pickedIds, setPickedIds] = useState(NO_IDS)
+  const [prunedFor, setPrunedFor] = useState(sites)
+  if (prunedFor !== sites) {
+    setPrunedFor(sites)
+    const listed = new Set(sites.map((site) => site.id))
+    const kept = new Set([...pickedIds].filter((id) => listed.has(id)))
+    if (kept.size !== pickedIds.size) setPickedIds(kept)
+  }
   const impact = useMemo(() => buildArchiveImpact(overview, pickedIds), [overview, pickedIds])
   return { impact, pickedIds, setPickedIds }
 }

@@ -155,7 +155,12 @@ describe('GrowthSection', () => {
       expect(row('Total')).toHaveTextContent(/^120 GB$/)
       expect(row('Forecast after clean-up (6 mo)')).toHaveTextContent(/^440 GB$/)
       expect(row('Stays under the entitlement')).toHaveTextContent(/^Yes$/)
-      expect(screen.getByText('SharePoint storage only. Archiving counts only the sites you pick.')).toBeInTheDocument()
+      expect(
+        screen.getByText(
+          'SharePoint storage only. No live site with recorded activity has gone 3 years without activity, so there is nothing to archive.',
+        ),
+      ).toBeInTheDocument()
+      expect(screen.queryByText(/Archiving counts only the sites you pick/)).not.toBeInTheDocument()
     })
 
     it('says when the cleaned-up forecast still passes the entitlement', () => {
@@ -188,6 +193,25 @@ describe('GrowthSection', () => {
       expect(row('Forecast after clean-up (6 mo)')).toHaveTextContent(/^560 GB$/)
       expect(screen.getByText(/^No deleted site is still billing\. Choose inactive sites/)).toBeInTheDocument()
       expect(screen.getByRole('button', { name: /Choose sites/ })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Choose sites/ })).toHaveClass('text-p365-teal-text')
+    })
+
+    it('says nothing is removable, never 0 B could be removed, on a first day with a candidate and nothing billing', () => {
+      render(
+        <GrowthSection
+          overview={{
+            ...firstDay,
+            growth: {
+              ...firstDay.growth,
+              afterCleanUp: { ...firstDay.growth.afterCleanUp, deletedBytes: 0, removableBytes: 0 },
+            },
+            archive: { ...firstDay.archive, sites: [candidate] },
+          }}
+        />,
+      )
+      expect(screen.getByText(/^No deleted site is still billing\. Choose inactive sites/)).toBeInTheDocument()
+      expect(screen.queryByText(/could be removed today/)).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Choose sites/ })).toBeInTheDocument()
     })
 
     it('says there is nothing to clean up, and offers no pick, when no site is deleted or inactive', () => {
@@ -196,7 +220,7 @@ describe('GrowthSection', () => {
       expect(screen.queryByRole('button', { name: /Choose sites/ })).not.toBeInTheDocument()
       expect(
         screen.getByText(
-          'Nothing to clean up: no deleted site is still billing and no live site has gone 3 years without activity.',
+          'Nothing to clean up: no deleted site is still billing and no live site with recorded activity has gone 3 years without activity.',
         ),
       ).toBeInTheDocument()
       expect(screen.queryByText(/Choose inactive sites/)).not.toBeInTheDocument()

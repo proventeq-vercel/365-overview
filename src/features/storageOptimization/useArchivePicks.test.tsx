@@ -51,6 +51,19 @@ describe('useArchivePicks', () => {
     expect(result.current.impact.picked.map((row) => row.id)).toEqual(['team'])
     expect(result.current.impact.archivedBytes).toBe(10 * GB)
   })
+
+  it('does not bring a pick back when its site leaves the archivable sites and returns', () => {
+    const { result, rerender } = renderHook(({ overview }) => useArchivePicks(overview), {
+      initialProps: { overview: overviewWith([old, team]) },
+    })
+    act(() => result.current.setPickedIds(new Set(['old', 'team'])))
+
+    rerender({ overview: overviewWith([team]) })
+    rerender({ overview: overviewWith([old, team]) })
+    expect(result.current.impact.picked.map((row) => row.id)).toEqual(['team'])
+    expect([...result.current.pickedIds]).toEqual(['team'])
+    expect(result.current.impact.archivedBytes).toBe(10 * GB)
+  })
 })
 
 describe('useArchiveDraft', () => {

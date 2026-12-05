@@ -174,6 +174,19 @@ describe('costOverTime', () => {
     ])
   })
 
+  it('prices each line from its own value at the last actual month', () => {
+    const over = [
+      point('2026-05', 1300, 1300, 1200),
+      point('2026-06', null, 1310, 1210),
+      point('2026-07', null, 1320, 1220),
+    ]
+    const { rows } = costOverTime(over, 1000 * GB, 0.5, 0)
+    expect(rows).toEqual([
+      { month: '2026-06', forecastCost: 5, afterCleanUpCost: 5, afterArchiveCost: null },
+      { month: '2026-07', forecastCost: 10, afterCleanUpCost: 10, afterArchiveCost: null },
+    ])
+  })
+
   it('treats a tenant at its entitlement as billable even while it shrinks, and prices nothing', () => {
     const shrinking = [point('2026-05', 100, 100, null), point('2026-06', null, 95, null), point('2026-07', null, 90, null)]
     const { basis, rows } = costOverTime(shrinking, 100 * GB, 0.5, 0)

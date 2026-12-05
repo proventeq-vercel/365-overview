@@ -81,9 +81,9 @@ is shown only when the entitlement is known.
 | Stays under the entitlement | **Yes** when that line stays below the entitlement for the whole forecast, **No** when it reaches it. Shown only when the entitlement is known. |
 
 Only SharePoint storage is counted. Deleted OneDrives are in the OneDrive pool, so they do not
-lower the SharePoint forecast. The pick lasts while the page is open, through a refresh of the
-report or a change in Report settings. A site leaves it when it is no longer inactive for the
-window set there. With no deleted site billing and no inactive site, the block says there is
+lower the SharePoint forecast. The pick lasts until you leave this report, through a refresh of the
+data or a change in Report settings. A site leaves it for good when it is no longer inactive for
+the window set there: it is not picked again if the window lists it later. With no deleted site billing and no inactive site, the block says there is
 nothing to clean up and offers no pick.
 
 From a single reported day the chart shows that day's storage as one point, with no dashed or
@@ -99,8 +99,11 @@ indicative.
 
 A chart of the monthly cost over the forecast months, then two totals.
 
-- When the forecast passes the entitlement, the chart is the extra spend each month above it,
-  with the same lines after clean-up and after archiving.
+- When the forecast passes the entitlement, the chart is the extra monthly spend from growth,
+  with the same lines after clean-up and after archiving. A tenant that stays over its
+  entitlement after clean-up shows the three lines together: removing storage that stays above
+  the entitlement does not change the spend on growth. The **Inactive sites to archive** card
+  prices that saving.
 - What a tenant already holds over the entitlement today is never priced here: only the growth
   is, so the chart agrees with the two totals.
 - When the forecast stays inside the entitlement for the six months of the chart, the panel reads

@@ -20,15 +20,17 @@ export function CleanUpForecast({ overview, impact, onChooseSites }: Props) {
   const { picked, archivedBytes, outlook } = impact
   const removable = formatBytes(impact.removableBytes)
   const hint =
-    rateSource === 'none'
-      ? overview.sharePoint.trendRead
-        ? t('storageOptimisation.growth.cleanUp.firstDay', { removable })
-        : t('storageOptimisation.growth.cleanUp.trendUnread', { removable })
-      : impact.removableBytes > 0
-        ? t('storageOptimisation.growth.cleanUp.counted')
+    impact.removableBytes > 0
+      ? rateSource === 'none'
+        ? overview.sharePoint.trendRead
+          ? t('storageOptimisation.growth.cleanUp.firstDay', { removable })
+          : t('storageOptimisation.growth.cleanUp.trendUnread', { removable })
         : archive.sites.length > 0
-          ? t('storageOptimisation.growth.cleanUp.nothingRemovable')
-          : t('storageOptimisation.growth.cleanUp.nothingToClean', { years: archive.inactiveYears })
+          ? t('storageOptimisation.growth.cleanUp.counted')
+          : t('storageOptimisation.growth.cleanUp.countedNothingToArchive', { years: archive.inactiveYears })
+      : archive.sites.length > 0
+        ? t('storageOptimisation.growth.cleanUp.nothingRemovable')
+        : t('storageOptimisation.growth.cleanUp.nothingToClean', { years: archive.inactiveYears })
 
   return (
     <div className="mt-3 flex flex-col gap-1">

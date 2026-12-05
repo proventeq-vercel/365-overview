@@ -95,7 +95,7 @@ describe('GrowthSection trend chart', () => {
       render(<GrowthSection overview={{ ...overEntitlement, growth: { ...overEntitlement.growth, points: costPoints } }} />)
       expect(screen.getByRole('heading', { name: 'Projected cost if nothing changes' })).toBeInTheDocument()
       expect(seriesOf('Projected cost if nothing changes')).toEqual([
-        'Monthly spend above the entitlement:forecastCost:solid',
+        'Extra monthly spend from growth:forecastCost:solid',
         'Spend after clean-up:afterCleanUpCost:dotted',
       ])
       expect(

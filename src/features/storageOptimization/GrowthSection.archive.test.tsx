@@ -56,7 +56,8 @@ describe('GrowthSection archive pick', () => {
     fireEvent.click(screen.getByRole('button', { name: /Choose sites/ }))
     expect(screen.getByText('Live sites with no activity since 30 Aug 2023, largest first')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('checkbox', { name: 'Old projects, 30 GB, last activity 3 Mar 2021' }))
-    expect(screen.getByText('1 site · 30 GB')).toBeInTheDocument()
+    expect(screen.getByText('1 site · 30 GB')).toHaveClass('text-p365-grey-text')
+    expect(within(dialog()).getByText('SharePoint · Last activity 3 Mar 2021')).toHaveClass('text-p365-grey-text')
     fireEvent.click(screen.getByRole('button', { name: 'Show the impact' }))
 
     expect(trendKeys()).toContain('afterArchiveBytes')
@@ -142,7 +143,11 @@ describe('GrowthSection archive pick', () => {
     ]
     const billable = {
       ...overEntitlement,
-      growth: { ...overEntitlement.growth, points },
+      growth: {
+        ...overEntitlement.growth,
+        points,
+        afterCleanUp: { ...overEntitlement.growth.afterCleanUp, endBytes: 990 * GB },
+      },
       archive: { ...overEntitlement.archive, sites: candidates },
     }
     renderWithData(<GrowthSection overview={billable} />)
@@ -151,7 +156,7 @@ describe('GrowthSection archive pick', () => {
         (item) => item.textContent,
       )
     expect(costKeys()).toEqual(['forecastCost', 'afterCleanUpCost'])
-    expect(row('Forecast after clean-up (6 mo)')).toHaveTextContent(/^440 GB$/)
+    expect(row('Forecast after clean-up (6 mo)')).toHaveTextContent(/^990 GB$/)
 
     fireEvent.click(screen.getByRole('button', { name: /Choose sites/ }))
     fireEvent.click(screen.getByRole('checkbox', { name: /^Old projects/ }))

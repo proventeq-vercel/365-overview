@@ -277,7 +277,8 @@ a light, **Proventeq-branded**, chart-led page built on **Tailwind v4 + shadcn/u
   *Removable today* block of the impact panel, and `ArchiveSitePicker`, the
   paged dialog that names its page through `useSiteDetails`; `useArchivePicks`
   keeps the picked site **ids**, so a settings change or refetch keeps the pick
-  and a site leaves it only when it is no longer in `archive.sites`; both
+  and a site leaves it, for good, when `archive.sites` no longer lists it (the hook
+  prunes the ids on a new list, so it does not return with the site); both
   components only render what `model/archiveImpact.buildArchiveImpact` returns:
   picked rows, archived and removable bytes, the trend rows with the archive
   line, the cost rows and the outlook after clean-up and archiving),
@@ -392,7 +393,9 @@ a light, **Proventeq-branded**, chart-led page built on **Tailwind v4 + shadcn/u
   *Tenant capacity* cards' figures (the overage's yearly cost, the deleted
   card's billed part) come from the pure, table-tested
   `features/storageOptimization/actionableCards.ts` over the model, the one
-  other place a card number is derived; never in `KpiCards` itself.
+  other place a card number is derived; never in `KpiCards` itself. The archive
+  pick's figures come from `model/archiveImpact.buildArchiveImpact` (read through
+  `useArchivePicks`), the other sanctioned, pure, table-tested derivation.
 - **The UI copies P365, it does not restyle it.** Colours, sizes and layout come
   from `Frontend/src/components/styles/themes.ts` and
   `features/storageOptimization/styles.ts` in the P365 repo (tokens mirrored as
@@ -449,8 +452,9 @@ a light, **Proventeq-branded**, chart-led page built on **Tailwind v4 + shadcn/u
   names (`lib/rowName.ts`, shared with `SiteTable`). The one sanctioned
   exception is the generic `SiteTable`'s per-row Share (`shareOfPool`: the
   row over the model's `poolUsedBytes` for its pool), computed for the rows it
-  pages and sorts, since the table is fed by several pages. The other is
-  `actionableCards.ts` (see the first rule above), which `KpiCards` reads.
+  pages and sorts, since the table is fed by several pages. The others are
+  `actionableCards.ts` (see the first rule above), which `KpiCards` reads, and
+  `model/archiveImpact.buildArchiveImpact`, which `useArchivePicks` feeds to the Growth section.
 - **Exhausted is a state, not a date.** Used ≥ entitled ⇒ `forecastStatus`
   `Critical`, `forecastMonthsToExhaustion` `0`, `forecastExhaustionDate`
   `null` — decided before the history check, exactly as P365's
