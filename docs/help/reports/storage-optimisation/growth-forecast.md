@@ -108,8 +108,8 @@ A chart of the monthly cost over the forecast months, then two totals.
   archive** what archiving saves.
 - What a tenant already holds over the entitlement today is never priced here: only the growth
   is, so the chart agrees with the two totals.
-- When the forecast stays inside the entitlement for the six months of the chart, the chart is
-  the **Projected value of growth**: the list-price value of the storage added, as the note under
+- When the forecast stays inside the entitlement for the six months of the chart, the chart
+  shows the **Value of the storage added**: the list-price value of the growth, as the note under
   it says. The heading and the totals stay the cost of doing nothing, and the totals can still
   show a cost, because they look 12 months and 3 years ahead. The same holds
   when the entitlement is unknown.

@@ -55,7 +55,7 @@ describe('GrowthSection archive pick', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Choose sites/ }))
     expect(screen.getByText('Live sites with no activity since 30 Aug 2023, largest first')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Old projects, 30 GB, last activity 3 Mar 2021' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Old projects, SharePoint, 30 GB, last activity 3 Mar 2021' }))
     expect(screen.getByText('1 site · 30 GB')).toHaveClass('text-p365-grey-text')
     expect(within(dialog()).getByText('SharePoint · Last activity 3 Mar 2021')).toHaveClass('text-p365-grey-text')
     fireEvent.click(screen.getByRole('button', { name: 'Show the impact' }))
@@ -104,23 +104,36 @@ describe('GrowthSection archive pick', () => {
     expect(within(dialog()).queryByText('Old projects')).not.toBeInTheDocument()
     expect(within(dialog()).getAllByRole('button', { name: 'Hidden name' })).toHaveLength(2)
     expect(
-      within(dialog()).getByRole('checkbox', { name: 'Hidden name, 30 GB, last activity 3 Mar 2021' }),
+      within(dialog()).getByRole('checkbox', { name: 'Hidden name, SharePoint, 30 GB, last activity 3 Mar 2021' }),
     ).toBeInTheDocument()
   })
 
-  it('keeps the masked name out of the row label, so its caption and size still pick the site', () => {
+  it('picks a site from a click anywhere on its row: the name, the caption or the size', () => {
+    renderWithData(<GrowthSection overview={withSites} />)
+    fireEvent.click(screen.getByRole('button', { name: /Choose sites/ }))
+    const old = within(dialog()).getByRole('checkbox', { name: 'Old projects, SharePoint, 30 GB, last activity 3 Mar 2021' })
+    fireEvent.click(within(dialog()).getByText('Old projects'))
+    expect(old).toBeChecked()
+    fireEvent.click(within(dialog()).getByText('SharePoint · Last activity 3 Mar 2021'))
+    expect(old).not.toBeChecked()
+    fireEvent.click(within(dialog()).getByText('30 GB'))
+    expect(old).toBeChecked()
+    fireEvent.click(old)
+    expect(old).not.toBeChecked()
+  })
+
+  it('leaves the pick alone when the masked name or its note is clicked', async () => {
     renderWithData(
       <GrowthSection overview={{ ...withSites, caveats: { ...withSites.caveats, nameMask: 'hidden' } }} />,
     )
     fireEvent.click(screen.getByRole('button', { name: /Choose sites/ }))
-    for (const name of within(dialog()).getAllByRole('button', { name: 'Hidden name' })) {
-      expect(name.closest('label')).toBeNull()
-    }
-    const old = within(dialog()).getByRole('checkbox', { name: 'Hidden name, 30 GB, last activity 3 Mar 2021' })
+    const old = within(dialog()).getByRole('checkbox', { name: 'Hidden name, SharePoint, 30 GB, last activity 3 Mar 2021' })
+    fireEvent.click(within(dialog()).getAllByRole('button', { name: 'Hidden name' })[0])
+    expect(old).not.toBeChecked()
+    fireEvent.click(await screen.findByText('Name hidden in this report'))
+    expect(old).not.toBeChecked()
     fireEvent.click(within(dialog()).getByText('30 GB'))
     expect(old).toBeChecked()
-    fireEvent.click(within(dialog()).getByText('SharePoint · Last activity 3 Mar 2021'))
-    expect(old).not.toBeChecked()
   })
 
   it('pages the candidates so a tenant with thousands of inactive sites renders one page', () => {
@@ -195,7 +208,7 @@ describe('GrowthSection archive pick', () => {
       expect(within(dialog()).getByLabelText('Looking up the site name')).toBeInTheDocument()
       expect(await within(dialog()).findByText('Finance')).toBeInTheDocument()
       expect(getSiteDetails).toHaveBeenCalledWith([blank.id])
-      expect(within(dialog()).getByRole('checkbox', { name: 'Finance, 30 GB, last activity 3 Mar 2021' })).toBeInTheDocument()
+      expect(within(dialog()).getByRole('checkbox', { name: 'Finance, SharePoint, 30 GB, last activity 3 Mar 2021' })).toBeInTheDocument()
     })
 
     it('looks up no name while names are masked', () => {

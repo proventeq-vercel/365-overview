@@ -351,7 +351,7 @@
   "storageOptimisation.archivePicker.subtitle": "Live sites with no activity since {date}, largest first",
   "storageOptimisation.archivePicker.selectAll": "Select all",
   "storageOptimisation.archivePicker.lastActivity": "{workload} · Last activity {date}",
-  "storageOptimisation.archivePicker.rowLabel": "{name}, {size}, last activity {date}",
+  "storageOptimisation.archivePicker.rowLabel": "{name}, {workload}, {size}, last activity {date}",
   "storageOptimisation.archivePicker.empty": "No live site with recorded activity has been inactive for {years, plural, one {# year} other {# years}}.",
   "storageOptimisation.archivePicker.chosen": "{count, plural, one {# site} other {# sites}} · {size}",
   "storageOptimisation.archivePicker.cancel": "Cancel",
