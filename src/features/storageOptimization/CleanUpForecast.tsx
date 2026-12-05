@@ -46,7 +46,7 @@ export function CleanUpForecast({ overview, impact, onChooseSites }: Props) {
           </dt>
           <dd className="flex items-center gap-2">
             {archive.sites.length > 0 && (
-              <Button type="button" variant="ghost" size="sm" className="text-p365-teal" onClick={onChooseSites}>
+              <Button type="button" variant="ghost" size="sm" className="text-p365-teal-text" onClick={onChooseSites}>
                 <ArchiveIcon aria-hidden="true" />
                 {picked.length > 0
                   ? t('storageOptimisation.growth.cleanUp.changeSites')

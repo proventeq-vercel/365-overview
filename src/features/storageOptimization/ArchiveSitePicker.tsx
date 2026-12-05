@@ -68,7 +68,7 @@ function PickerBody({
         <EmptyBlock>{t('storageOptimisation.archivePicker.empty', { years: inactiveYears })}</EmptyBlock>
       ) : (
         <div className="flex min-h-0 flex-col gap-2">
-          <label className="flex items-center gap-2 border-b border-p365-grey-100 pb-2 text-sm text-p365-grey-500">
+          <label className="flex items-center gap-2 border-b border-p365-grey-100 pb-2 text-sm text-p365-grey-text">
             <input
               type="checkbox"
               className="size-4 accent-p365-teal"
@@ -113,7 +113,7 @@ function PickerBody({
                       ) : (
                         <TruncatedText text={name} className="text-sm text-p365-navy" />
                       )}
-                      <span className="text-xs text-p365-grey-500">
+                      <span className="text-xs text-p365-grey-text">
                         {t('storageOptimisation.archivePicker.lastActivity', {
                           workload: workloadLabel(workloadOf(site), t),
                           date: lastActivity,
@@ -130,7 +130,7 @@ function PickerBody({
         </div>
       )}
       <div className="flex items-center justify-between gap-3 border-t border-p365-grey-100 pt-3">
-        <span className="text-sm text-p365-grey-500">
+        <span className="text-sm text-p365-grey-text">
           {t('storageOptimisation.archivePicker.chosen', {
             count: draft.chosen.length,
             size: formatBytes(draft.chosenBytes),
