@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { formatBytes } from '@/lib/format'
 import { FORECAST_CHART_MONTHS } from '@/lib/forecast'
 import { useTranslation } from '@/hooks/useTranslation'
-import type { ArchiveImpact } from '@/model/archiveImpact'
+import type { ArchiveImpact, CleanUpHint } from '@/model/archiveImpact'
 import type { StorageOverview } from '@/types/storage'
 import { KvRow, PanelDescription, PanelLabel } from '@/design/primitives'
 
@@ -15,22 +15,20 @@ interface Props {
 
 export function CleanUpForecast({ overview, impact, onChooseSites }: Props) {
   const t = useTranslation()
-  const { afterCleanUp, rateSource } = overview.growth
+  const { afterCleanUp } = overview.growth
   const { archive } = overview
   const { picked, archivedBytes, outlook } = impact
   const removable = formatBytes(impact.removableBytes)
-  const hint =
-    impact.removableBytes > 0
-      ? rateSource === 'none'
-        ? overview.sharePoint.trendRead
-          ? t('storageOptimisation.growth.cleanUp.firstDay', { removable })
-          : t('storageOptimisation.growth.cleanUp.trendUnread', { removable })
-        : archive.sites.length > 0
-          ? t('storageOptimisation.growth.cleanUp.counted')
-          : t('storageOptimisation.growth.cleanUp.countedNothingToArchive', { years: archive.inactiveYears })
-      : archive.sites.length > 0
-        ? t('storageOptimisation.growth.cleanUp.nothingRemovable')
-        : t('storageOptimisation.growth.cleanUp.nothingToClean', { years: archive.inactiveYears })
+  const years = archive.inactiveYears
+  const hints: Record<CleanUpHint, () => string> = {
+    firstDay: () => t('storageOptimisation.growth.cleanUp.firstDay', { removable }),
+    trendUnread: () => t('storageOptimisation.growth.cleanUp.trendUnread', { removable }),
+    counted: () => t('storageOptimisation.growth.cleanUp.counted'),
+    countedNothingToArchive: () => t('storageOptimisation.growth.cleanUp.countedNothingToArchive', { years }),
+    nothingRemovable: () => t('storageOptimisation.growth.cleanUp.nothingRemovable'),
+    nothingToClean: () => t('storageOptimisation.growth.cleanUp.nothingToClean', { years }),
+  }
+  const hint = hints[impact.hint]()
 
   return (
     <div className="mt-3 flex flex-col gap-1">

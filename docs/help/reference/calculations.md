@@ -92,9 +92,10 @@ total of the matching usage report's rows.
   already holds today: a month costs the storage over the larger of the entitlement and the
   line's value today, × rate. Growth inside the entitlement costs nothing, and a tenant already
   over the entitlement is charged only for the growth, so the chart is the extra monthly spend
-  from growth. A tenant still over the entitlement after clean-up shows the lines together:
-  removing storage that stays above it does not change growth spend, and the Inactive sites to
-  archive card prices that saving. When the forecast stays inside the
+  from growth. A line that still starts above the entitlement costs the same as the forecast,
+  so the lines run together while each stays above it: removing storage that stays above it does
+  not change growth spend. The deleted storage card prices the clean-up saving and Inactive sites
+  to archive the archiving saving. When the forecast stays inside the
   entitlement, or the entitlement is unknown, the chart is the list-price value of the storage
   added instead, with no clean-up or archiving lines.
 - **Cost of doing nothing, next 3 years** adds up years 1 to 3. Each year's billable growth is

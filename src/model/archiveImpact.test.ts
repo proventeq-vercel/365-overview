@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import type { UsagePoint } from '@/types/reports'
 import type { StorageRow } from '@/types/storage'
 import { GB_IN_BYTES } from '@/lib/entitlement'
-import { buildArchiveImpact } from './archiveImpact'
+import { buildArchiveImpact, cleanUpHint } from './archiveImpact'
 import { buildStorageOverview } from './storageOverview'
 import type { OverviewInputs } from './storageOverview'
 
@@ -132,5 +132,25 @@ describe('buildArchiveImpact', () => {
       ids('dormant'),
     )
     expect(impact.outlook.staysUnderEntitlement).toBe(false)
+  })
+})
+
+describe('cleanUpHint', () => {
+  it.each([
+    [{ removableBytes: 5, rateSource: 'none', trendRead: true, candidates: 2 }, 'firstDay'],
+    [{ removableBytes: 5, rateSource: 'none', trendRead: false, candidates: 2 }, 'trendUnread'],
+    [{ removableBytes: 5, rateSource: 'monthly', trendRead: true, candidates: 2 }, 'counted'],
+    [{ removableBytes: 5, rateSource: 'daily', trendRead: true, candidates: 0 }, 'countedNothingToArchive'],
+    [{ removableBytes: 0, rateSource: 'none', trendRead: true, candidates: 2 }, 'nothingRemovable'],
+    [{ removableBytes: 0, rateSource: 'monthly', trendRead: true, candidates: 2 }, 'nothingRemovable'],
+    [{ removableBytes: 0, rateSource: 'monthly', trendRead: true, candidates: 0 }, 'nothingToClean'],
+  ] as const)('%o reads %s', (inputs, expected) => {
+    expect(cleanUpHint(inputs)).toBe(expected)
+  })
+
+  it('counts a pick as removable, so a first day with only a pick names the figure', () => {
+    const overview = overviewOf({ sites: [site({ id: 'dormant', storageUsedBytes: 50 * GB, lastActivityDate: '2021-03-01' })], sharePointTrend: monthly([50 * GB]) })
+    expect(buildArchiveImpact(overview, ids()).hint).toBe('nothingRemovable')
+    expect(buildArchiveImpact(overview, ids('dormant')).hint).toBe('firstDay')
   })
 })
