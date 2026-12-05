@@ -281,7 +281,8 @@ a light, **Proventeq-branded**, chart-led page built on **Tailwind v4 + shadcn/u
   prunes the ids on a new list, so it does not return with the site); both
   components only render what `model/archiveImpact.buildArchiveImpact` returns:
   picked rows, archived and removable bytes, the trend rows with the archive
-  line, the cost rows and the outlook after clean-up and archiving),
+  line, the cost rows, the outlook after clean-up and archiving, and which note
+  Removable today shows (`cleanUpHint`, a pure rule over narrow inputs)),
   `OffendersSection` (includes the
   paginated `SiteTable` and the one `NameCaveats` note for a name mask), `AccessFailure` (consent
   vs role screens), `forecastCopy.ts` (P365's forecast headline/hint/callout
