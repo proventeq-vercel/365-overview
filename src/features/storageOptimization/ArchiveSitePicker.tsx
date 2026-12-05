@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -56,6 +56,7 @@ function PickerBody({
   onDone,
 }: Omit<Props, 'open' | 'onOpenChange' | 'inactiveSince'> & { onDone: () => void }) {
   const t = useTranslation()
+  const idPrefix = useId()
   const draft = useArchiveDraft(sites, pickedIds)
   const pagination = usePagination(sites.length)
   const { start, end } = pagination
@@ -88,8 +89,9 @@ function PickerBody({
               const lastActivity = formatShortDate(site.lastActivityDate ?? '')
               return (
                 <li key={site.id}>
-                  <label className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1.5 transition-colors duration-150 ease-out hover:bg-p365-grey-50">
+                  <div className="flex items-center gap-2 rounded-md px-1 py-1.5 transition-colors duration-150 ease-out hover:bg-p365-grey-50">
                     <input
+                      id={`${idPrefix}-${site.id}`}
                       type="checkbox"
                       className="size-4 shrink-0 accent-p365-teal"
                       checked={draft.ids.has(site.id)}
@@ -113,15 +115,20 @@ function PickerBody({
                       ) : (
                         <TruncatedText text={name} className="text-sm text-p365-navy" />
                       )}
-                      <span className="text-xs text-p365-grey-text">
+                      <label htmlFor={`${idPrefix}-${site.id}`} className="cursor-pointer text-xs text-p365-grey-text">
                         {t('storageOptimisation.archivePicker.lastActivity', {
                           workload: workloadLabel(workloadOf(site), t),
                           date: lastActivity,
                         })}
-                      </span>
+                      </label>
                     </span>
-                    <span className="tabular shrink-0 text-sm font-bold text-p365-navy">{size}</span>
-                  </label>
+                    <label
+                      htmlFor={`${idPrefix}-${site.id}`}
+                      className="tabular shrink-0 cursor-pointer text-sm font-bold text-p365-navy"
+                    >
+                      {size}
+                    </label>
+                  </div>
                 </li>
               )
             })}

@@ -108,7 +108,9 @@ describe('GrowthSection', () => {
 
   it('prices growth identically whether or not the entitlement is known', () => {
     const { unmount } = render(<GrowthSection overview={withGrowth} />)
-    expect(screen.getByRole('heading', { name: /projected value of growth/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Projected cost if nothing changes' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /projected value of growth/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Projected value of growth' })).toBeInTheDocument()
     expect(
       screen.getByText('The forecast stays inside your entitlement for the next 6 months, so the chart is the list-price value of the storage added.'),
     ).toBeInTheDocument()

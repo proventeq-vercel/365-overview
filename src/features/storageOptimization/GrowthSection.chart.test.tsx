@@ -103,11 +103,12 @@ describe('GrowthSection trend chart', () => {
       ).toBeInTheDocument()
     })
 
-    it('titles the chart the value of growth, with its own copy, when the entitlement is unknown', () => {
+    it('names the chart the value of growth, with its own copy, under the cost heading when the entitlement is unknown', () => {
       render(
         <GrowthSection overview={{ ...unknownEntitlement, growth: { ...unknownEntitlement.growth, points: costPoints } }} />,
       )
-      expect(screen.getByRole('heading', { name: 'Projected value of growth' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Projected cost if nothing changes' })).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Projected value of growth' })).not.toBeInTheDocument()
       expect(seriesOf('Projected value of growth')).toEqual(['Value of the storage added:forecastCost:solid'])
       expect(
         screen.getByText(

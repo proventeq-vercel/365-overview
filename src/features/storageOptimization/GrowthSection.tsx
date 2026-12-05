@@ -54,7 +54,7 @@ export function GrowthSection({ overview, delay }: Props) {
       : []),
   ]
   const billable = costs.basis === 'billable'
-  const costTitle = billable
+  const costChartLabel = billable
     ? t('storageOptimisation.growth.costTitle')
     : t('storageOptimisation.growth.costValueTitle')
   const costSeries: LineSeries[] = [
@@ -165,7 +165,7 @@ export function GrowthSection({ overview, delay }: Props) {
           </MiniStatRow>
           {cost.applies && (
             <div className="mt-3 flex flex-col gap-1">
-              <PanelLabel>{costTitle}</PanelLabel>
+              <PanelLabel>{t('storageOptimisation.growth.costTitle')}</PanelLabel>
               {costs.rows.length > 0 && (
                 <MonoLineChart
                   data={costs.rows.map((row) => ({ ...row }))}
@@ -173,7 +173,7 @@ export function GrowthSection({ overview, delay }: Props) {
                   series={costSeries}
                   formatValue={(value) => formatMoney(value, cost.currency)}
                   formatX={formatShortMonthYear}
-                  ariaLabel={costTitle}
+                  ariaLabel={costChartLabel}
                   height={COST_HEIGHT}
                 />
               )}

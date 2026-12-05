@@ -108,6 +108,21 @@ describe('GrowthSection archive pick', () => {
     ).toBeInTheDocument()
   })
 
+  it('keeps the masked name out of the row label, so its caption and size still pick the site', () => {
+    renderWithData(
+      <GrowthSection overview={{ ...withSites, caveats: { ...withSites.caveats, nameMask: 'hidden' } }} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Choose sites/ }))
+    for (const name of within(dialog()).getAllByRole('button', { name: 'Hidden name' })) {
+      expect(name.closest('label')).toBeNull()
+    }
+    const old = within(dialog()).getByRole('checkbox', { name: 'Hidden name, 30 GB, last activity 3 Mar 2021' })
+    fireEvent.click(within(dialog()).getByText('30 GB'))
+    expect(old).toBeChecked()
+    fireEvent.click(within(dialog()).getByText('SharePoint · Last activity 3 Mar 2021'))
+    expect(old).not.toBeChecked()
+  })
+
   it('pages the candidates so a tenant with thousands of inactive sites renders one page', () => {
     const many = Array.from({ length: 120 }, (_, i) => site(`s${i}`, `Site ${i}`, 1, '2021-03-03'))
     renderWithData(<GrowthSection overview={{ ...base, archive: { ...base.archive, sites: many } }} />)
