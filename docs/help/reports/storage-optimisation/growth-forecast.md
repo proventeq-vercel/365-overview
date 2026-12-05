@@ -83,8 +83,9 @@ is shown only when the entitlement is known.
 Only SharePoint storage is counted. Deleted OneDrives are in the OneDrive pool, so they do not
 lower the SharePoint forecast. The pick lasts until you leave this report, through a refresh of the
 data or a change in Report settings. A site leaves it for good when it is no longer inactive for
-the window set there: it is not picked again if the window lists it later. With no inactive site the block offers no pick: with deleted sites still billing its note
-says there is nothing to archive, and with none it says there is nothing to clean up.
+the window set there: it is not picked again if the window lists it later. With no inactive site the block offers no pick. Its note then says there is nothing to clean
+up when no deleted site is billing either, and, once the forecast runs, that there is nothing to
+archive when deleted sites still bill.
 
 From a single reported day the chart shows that day's storage as one point, with no dashed or
 dotted line. *Avg growth / mo*, *Added last …*, *Forecast (6 mo)*, the forecast after clean-up and
